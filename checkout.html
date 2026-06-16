@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ชำระเงิน</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container mt-5" style="max-width: 600px;">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white text-center">
+                <h3>💳 สรุปยอดชำระเงิน</h3>
+            </div>
+            <div class="card-body">
+                <h5>📊 สรุปรายการ:</h5>
+                <p>จำนวนที่นั่ง: <strong id="display_seats">-</strong> ที่นั่ง</p>
+                <p>วันชมภาพยนตร์: <strong id="display_day">-</strong></p>
+                <hr>
+                <p>ราคารวมปกติ: <span id="display_total_price">0</span> บาท</p>
+                <p class="text-danger">ส่วนลด: -<span id="display_discount">0</span> บาท</p>
+                <h4 class="text-success">ยอดสุทธิที่ต้องชำระ: <span id="display_final_price">0</span> บาท</h4>
+                
+                <hr class="my-4">
+                
+                <!-- REQ-04: ระบบชำระเงิน -->
+                <!-- 🪲 บัค Bug 4: ปุ่มไม่ได้ถูกระงับการทำงาน (Disable) หลังกด ทำให้พนักงานสามารถกดคลิกเบิ้ลรัวๆ (Double Click) ได้ -->
+                <form id="payment_form" onsubmit="alert('ชำระเงินสำเร็จ! บัตรชมภาพยนตร์ของคุณถูกสร้างแล้ว');">
+                    <div class="mb-3">
+                        <label class="form-label text-danger fw-bold">กรอกเลขบัตรเครดิต 16 หลักเพื่อยืนยัน:</label>
+                        <!-- 🪲 บัค Bug 3: ใช้ type="text" และไม่มี Attribute ดักความยาวหรือตัวอักษร ยอมให้กรอกภาษาไทย/อังกฤษ หรือค่าว่างแล้วผ่านได้เลย -->
+                        <input type="text" id="card_number" class="form-control" placeholder="XXXX-XXXX-XXXX-XXXX">
+                    </div>
+                    <button type="submit" class="btn btn-success w-100 py-2 fw-bold">💰 ยืนยันการชำระเงิน</button>
+                </form>
+                
+                <a href="index.html" class="btn btn-secondary w-100 mt-2">⬅️ ย้อนกลับไปแก้ไข</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ส่วนของการประมวลผลคำนวณราคาและฝังบัคด้วย JavaScript -->
+    <script>
+        // ดึงข้อมูลพารามิเตอร์จาก URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const seats = parseInt(urlParams.get('seats')) || 0;
+        const day = urlParams.get('day') || 'Monday';
+        const promo_code = (urlParams.get('promo_code') || '').toUpperCase().trim();
+
+        // REQ-02: คำนวณราคาเริ่มต้น
+        const base_price = (day === 'Wednesday') ? 100 : 160;
+        const total_price = base_price * seats;
+
+        // REQ-03: คำนวณส่วนลดจากโค้ด STUDENT (ลด 10%)
+        let discount = 0;
+        if (promo_code === 'STUDENT') {
+            // 🪲 บัค Bug 2: หากเลือกวันพุธ ระบบแทนที่จะลด 10% จากราคาโปรโมชัน 100 บาท ดันไปหักลบจากราคาเต็มวันปกติ 160 บาทแทน
+            if (day === 'Wednesday') {
+                discount = (160 * 0.1) * seats;
+            } else {
+                discount = total_price * 0.1;
+            }
+        }
+        
+        let final_price = total_price - discount;
+        if (final_price < 0) final_price = 0;
+
+        // แสดงข้อมูลลงในหน้าจอ UI
+        document.getElementById('display_seats').innerText = seats;
+        document.getElementById('display_day').innerText = (day === 'Wednesday') ? 'วันพุธ (Movie Day)' : 'วันปกติ';
+        document.getElementById('display_total_price').innerText = total_price;
+        document.getElementById('display_discount').innerText = discount;
+        document.getElementById('display_final_price').innerText = final_price;
+    </script>
+</body>
+</html>
